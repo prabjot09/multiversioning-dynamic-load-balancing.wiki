@@ -3,10 +3,10 @@ The implementation works using 3 groups of deployments:
 2) **Load Balancing Container**: Runs the modified NGINX load balancer alongside a *Monitor Server* which allows outside interaction with the load balancer.
 3) **Multiversioning Script**: *Launches* and *manages* all service instances. Responsible for autoscaling.
 
-The following diagram shows the interactions between these components:
+Overall Structure:
 ![image](https://github.com/prabjot09/multiversioning-dynamic-load-balancing/assets/77180065/ef1f1aa2-b549-4c67-becd-be423e33bc72)
 
-## Runtime Execution:
+## Runtime Execution
 1) *Multiversioning Script* launches the Load Balancing Container and a single heavyweight *Service Instance*.
 2) *Multiversioning Script* periodically retrieves performance data from the *Monitor Server* which reads this data from the NGINX logs.
 3) *Multiversioning Script* makes a decision to scale-in or scale-out the service.
