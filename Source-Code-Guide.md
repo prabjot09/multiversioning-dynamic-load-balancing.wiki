@@ -85,7 +85,50 @@ The following source code files have been modified:
   - *custom_system_monitor_capacity* Function: Logs overall system performance in 5 second intervals. This information is eventually read by the autoscaling done by the *Multiversioning Script*
 
 
-
-
-
 ## Multiversioning Startup Script
+**What does this script do?**
+1) *On-Launch*: Deploys both the load balancer and the service. 
+2) *Main Function*: Monitor deployments and performs autoscaling.
+3) *On-Termination*: Shuts down load balancer and the service.
+
+**How does it do this?**
+1) Run as a python script. The following is a sample command:
+```
+sudo python3 microservices.py \
+e SERVICE_PORT=3333 \
+192.168.23.237 my-net znn_service 1081 \ 
+alirezagoli/znn-text:v1 1g 1g 0.2 light \
+alirezagoli/znn-multimedia:v1 1g 1g 0.2 heavy \
+pt=500 max=3
+```
+2) Initially deploys a single instance of the heavyweight version of the service from the provided Docker image with the specified memory and CPU resources. Also, deploys a Docker container containing the NGINX load balancer at the specified SERVICE_PORT (Docker Image is hard-coded in the script).
+3) Periodically does the following (The interval for this is also hard-coded in the script):
+- Requests performance data from the *Monitor Server*
+- Upon receiving a response, evaluate whether the system needs to scale-in, scale-out, or maintain its current configuration.
+- Make the Scaling Decision: Select the containers, if any, that must be stopped, and select a version to be started, if any.
+- Spin-up any new service instances based on the scaling decision.
+- Update the load balancer's configuration to match the new set up.
+- After a short delay (to allow processing requests to finish), shut down any service instance that was specified in the scaling decision, if any.
+4) Upon termination of the script (from an interrupt received in the shell running the script):
+- Terminate all service instances (both heavyweight and lightweight)
+- Terminate the load balancer container.
+
+**Script Implementation**:
+Use several classes to represent different parts of the system.
+- *VersionDefinition*: Contains a description of how to start a specific version. Includes the Docker Image, environment variables, allocated resources, and container port.
+- *Configuration*: Contains the VersionDefinitions of both heavyweight and lightweight version, the performance target (pt), and the maximum number of service instances to be deployed.
+- *ServerDescription*: Represents a running container. Stores its ip:port, the container object (from Docker API), the capacity of the server, and its type (HW or LW).
+- *System*: Represents the service as a whole. Stores all running containers (as ServerDesciption objects), and a list container a recent history of system loads for the past few intervals. Contains various methods:
+  - *buildConfigData*: Returns an object that can be used to easily build the NGINX configuration file for updating the load balancer config.
+  - *logDeployments*: Logs a timestamped configuration of the system (i.e. number of lightweight/heavyweight instances deployed)
+  - *calculateScaling*: Makes the scaling-in/out decision.
+  - *getMinimumDownscaleDelta*: Returns the server instance and the associated performance loss of downscaling the system.
+  - *upscale*: Scales-out by launching containers and updating the NGINX configuration.
+  - *downscale*: Scales-in by terminating containers and updating the NGINX configuration.
+- *LoadBalancerClient*: Represents the *Monitor Server*. Stores the ip:port address, the monitoring interval. Contains 2 Methods:
+  - *GET_monitorData*: Sends a request to the *Monitor Server* for the performance data.
+  - *POST_configData*: Sends a request to the *Monitor Server* to update the NGINX configuration.
+
+
+
+
