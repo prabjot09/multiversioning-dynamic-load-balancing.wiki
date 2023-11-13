@@ -64,5 +64,28 @@ Additionally, there are 3 relevant NGINX log files found in the root directory o
     - *updated_sec*, *updated_msec*: Records the last time this structure was updated in updated_sec, updated_msec fields.
 
 ## NGINX: Additional Functions
+We have made 2 modifications to NGINX Open Source to meet the requirements of the implementation. 
+1) We modified the request routing process in order to implement the custom load balancing strategy. 
+2) We modified the performance logging process to log additional metrics and update the metrics being used by the load balancing strategy to reflect the current performance of the service. 
+
+The following source code files have been modified:
+- **./src/http/ngx_http_upstream.c**: NGINX Configuration File Parser
+  - *ngx_http_upstream_server* Function: Handles the parsing of the “upstream” block of the "http" portion of the NGINX configuration file. In particular, the specification of a **performance target (pt)** was added.
+
+- **./src/http/ngx_http_upstream_round_robin.c**: Request Routing Logic that has 2 major parts:
+  a) Initialize data structures to record data for each instance while distinguishing between heavyweight and lightweight versions.
+    i) *custom_server_init* Function: A helper function to initialize the *custom_versioned_server_t* structure to initial values.
+    ii) *ngx_http_upstream_init_round_robin* Function: Initializes the request routing configuration using the extracted info from the config file. Note, that the implementation reuses the 'weight' field of the servers from the original round robin implementation provided by NGINX. However, we use the 'weight' field to store the type of the service instead (i.e. lightweight or heavyweight).
+  b) Custom Implementation of the Request Routing Decision:
+    i) *ngx_http_upstream_buffer_request_data* Function: Records some performance values by assigning them directly to each request data structure. This makes these values accessible when they are logged by NGINX, because we only have access to the request data structure at log-time.
+    ii) *ngx_http_upstream_rr_get_peer* Function: Selects the specific server to send the request to. Iterates through all possible lightweight and heavyweight instances to make this decision based on the load and system performance.
+
+- **./src/http/modules/ngx_http_log_module.c**: Performs the per-request logging and Updates the relevant performance metrics
+  - *ngx_http_log_request_time* Function: Performs all logging and performance tracking for each individual request after a response is sent.
+  - *custom_system_monitor_capacity* Function: Logs overall system performance in 5 second intervals. This information is eventually read by the autoscaling done by the *Multiversioning Script*
+
+
+
+
 
 ## Multiversioning Startup Script
