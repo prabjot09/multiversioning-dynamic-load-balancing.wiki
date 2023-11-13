@@ -114,7 +114,8 @@ pt=500 max=3
 - Terminate the load balancer container.
 
 **Script Implementation**:
-Use several classes to represent different parts of the system.
+
+Use several classes to represent different parts of the system. The actual implementation is contained fully in the `main` function of the script.
 - *VersionDefinition*: Contains a description of how to start a specific version. Includes the Docker Image, environment variables, allocated resources, and container port.
 - *Configuration*: Contains the VersionDefinitions of both heavyweight and lightweight version, the performance target (pt), and the maximum number of service instances to be deployed.
 - *ServerDescription*: Represents a running container. Stores its ip:port, the container object (from Docker API), the capacity of the server, and its type (HW or LW).
