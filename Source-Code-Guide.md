@@ -36,11 +36,32 @@ Additionally, there are 3 relevant NGINX log files found in the root directory o
     - *pt*: Response Time SLA (aka Performance Target)
 
 - **./src/http/ngx_http_request.h**
-
-
-
-
-
+  - **ngx_http_request_t**: NGINX original structure representing a user request.
+    - *version*: This field is a pointer to the service instance allocated to process this request.
+    - *enter_time*: This field is a pointer to the associated node in the list of request arrival times.
+    - Various performance and request ordering fields.
+  - **custom_versioned_server_t**: Records data relevant to the server (a heavyweight or lightweight instance of the service).
+    - *Id*: 4 if heavyweight, 2 if lightweight.
+    - *req_times*, *req_tail*: Singly linked list recording the times that each request is recieved.
+    - *old_requests*: Records data on the oldest requests being processed currently.
+    - *basic_probability*, *rt_probability*: Not implemented yet; meant to record variance in the average request processing time, and the standard deviation of the predicted response times to the actual response times.
+    - Several metrics to record the current load and response times.
+  - **req_time_t**: Singly Linked list structure where each node contains the arrival time of a request (from oldest to most recent)
+    - *sec*, *msec*: Records the second and millisecond of arrival time
+    - *no*: Records the corresponding request number
+  - **int_list_t**: Singly Linked list structure for a list of numbers
+  - **probability_distribution_t**: Records values required to compute the mean and variance for the last X values (works as a sliding window or moving average)
+    - Uses the *int_list_t* structure to hold a list of values
+    - *size_count*: Records the length of the list.
+    - *sum*: Records the sum of all the values in the list. Used to compute the mean.
+    - *squared_error_sum*: Records the sum of all squared error terms in the list. Used to compute the variance.
+  - **old_requests_t**: Records a list of the oldest requests yet to finish, and their total processing time so far.
+    - Records information of requests that would be amongst the oldest 20%.
+    - *time_sum*: Records the total processing/wait time of all 20% oldest requests.
+    - *req_count*: Records the number of requests accounted for in the oldest 20%.
+    - *recent_req*: Records a pointer to the list of request arrival times pointing to the most recent amongst the 20% oldest requests.
+      - *recent_req_num*: Records the corresponding number of this request.
+    - *updated_sec*, *updated_msec*: Records the last time this structure was updated in updated_sec, updated_msec fields.
 
 ## NGINX: Additional Functions
 
