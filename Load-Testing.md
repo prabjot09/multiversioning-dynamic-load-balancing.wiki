@@ -1,0 +1,1 @@
+This documentation uses **JMeter** for performing its load testing, however any appropriate load testing program should be sufficient.
