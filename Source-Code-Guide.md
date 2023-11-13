@@ -17,8 +17,30 @@ These files are all found at the root directory of the repository, and are respo
 - **./parse_rt.py**: Python code to display real-time performance metrics of a running microservice using matplotlib library. Used by the demo script.
 - **./run.sh**: Shell script that starts the *Load Balancing Container* which includes NGINX and the *Monitor Server*.
 
+Additionally, there are 3 relevant NGINX log files found in the root directory of the device:
+1. **/var/log/nginx/access.log** – Response Time Data for each Request
+2. **/var/log/nginx/error.log** – Logs Program Errors and Faults (Useful for Debugging)
+3. **/var/log/nginx/usage.csv** – Stores the result of ./proportion.sh when this script is run.
 
 ## NGINX: Additional Structures
+### Structure Relations
+![image](https://github.com/prabjot09/multiversioning-dynamic-load-balancing/assets/77180065/4fa499ba-a735-4499-bed7-50f385f3dc26)
+
+### Structure Explanations
+- **./src/http/ngx_http_upstream_round_robin.h**: Contains structure definitions for the system or service-instances
+  - **ngx_http_upstream_rr_peers_t**: NGINX original structure which contains system-wide performance data and a list of each service instance.
+  - **ngx_http_upstream_rr_peer_t**: NGINX original structure which represents each service-instance. Contains a structure for the associated service-instance.
+    - *light*: This field is a pointer to the service instance if it is lightweight. Otherwise, NULL.
+    - *heavy*: This field is a pointer to the service instance if it is heavyweight. Otherwise, NULL.
+    - *version*: This field is a pointer to the service instance regardless of type. Hence, always non-NULL.
+    - *pt*: Response Time SLA (aka Performance Target)
+
+- **./src/http/ngx_http_request.h**
+
+
+
+
+
 
 ## NGINX: Additional Functions
 
