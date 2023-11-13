@@ -73,12 +73,12 @@ The following source code files have been modified:
   - *ngx_http_upstream_server* Function: Handles the parsing of the “upstream” block of the "http" portion of the NGINX configuration file. In particular, the specification of a **performance target (pt)** was added.
 
 - **./src/http/ngx_http_upstream_round_robin.c**: Request Routing Logic that has 2 major parts:
-  a) Initialize data structures to record data for each instance while distinguishing between heavyweight and lightweight versions.
-    i) *custom_server_init* Function: A helper function to initialize the *custom_versioned_server_t* structure to initial values.
-    ii) *ngx_http_upstream_init_round_robin* Function: Initializes the request routing configuration using the extracted info from the config file. Note, that the implementation reuses the 'weight' field of the servers from the original round robin implementation provided by NGINX. However, we use the 'weight' field to store the type of the service instead (i.e. lightweight or heavyweight).
-  b) Custom Implementation of the Request Routing Decision:
-    i) *ngx_http_upstream_buffer_request_data* Function: Records some performance values by assigning them directly to each request data structure. This makes these values accessible when they are logged by NGINX, because we only have access to the request data structure at log-time.
-    ii) *ngx_http_upstream_rr_get_peer* Function: Selects the specific server to send the request to. Iterates through all possible lightweight and heavyweight instances to make this decision based on the load and system performance.
+  1. Initialize data structures to record data for each instance while distinguishing between heavyweight and lightweight versions.
+      1. *custom_server_init* Function: A helper function to initialize the *custom_versioned_server_t* structure to initial values.
+      2. *ngx_http_upstream_init_round_robin* Function: Initializes the request routing configuration using the extracted info from the config file. Note, that the implementation reuses the 'weight' field of the servers from the original round robin implementation provided by NGINX. However, we use the 'weight' field to store the type of the service instead (i.e. lightweight or heavyweight).
+  2. Custom Implementation of the Request Routing Decision:
+      1. *ngx_http_upstream_buffer_request_data* Function: Records some performance values by assigning them directly to each request data structure. This makes these values accessible when they are logged by NGINX, because we only have access to the request data structure at log-time.
+      2. *ngx_http_upstream_rr_get_peer* Function: Selects the specific server to send the request to. Iterates through all possible lightweight and heavyweight instances to make this decision based on the load and system performance.
 
 - **./src/http/modules/ngx_http_log_module.c**: Performs the per-request logging and Updates the relevant performance metrics
   - *ngx_http_log_request_time* Function: Performs all logging and performance tracking for each individual request after a response is sent.
