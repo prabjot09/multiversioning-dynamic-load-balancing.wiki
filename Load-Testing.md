@@ -18,5 +18,5 @@ JMeter is an application that uses Java 8 to simulate loads on servers. The foll
 
     ``./jmeter -n -t ./<path-to-file>/<TEST_FILE>.jmx -l ./<path-to-file>/<file_name>.csv -e -o ./<path-to-folder>/<results_folder>``
 
-12. The results of the test will be output in the terminal as it executes. To run an additional script to see how the load balancer is distributing requests, refer to this [section](#utilization).
+12. The results of the test will be output in the terminal as it executes.
 13. [**After Test Completion**] To view the results in visual form, navigate to the folder specified in step (11) and open the index.html file. Results of particular interest can be found under the 'Charts->Over Time' section, especially from the 'Response Time Percentiles Over Time (successful responses)' graph.
