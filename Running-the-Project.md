@@ -64,7 +64,7 @@ e SERVICE_PORT=<LB_PORT> \
 pt=<SLA> max=<MAX_INSTANCES>
 
 ```
-### Command Explanation: 
+### Command Explanation
 This command launches the service using the **microservices.py** script with the following parameters
 - **LB_PORT**: The port NGINX will run on. Acts as an access point to the whole service.
 - **HOST_IP_ADDRESS**: Device's public IP address.
@@ -84,7 +84,7 @@ This command launches the service using the **microservices.py** script with the
 - **SLA**: Performance threshold set in milliseconds (the maximum average response time before starting to use the lightweight version)
 - **MAX_INSTANCES**: Maximum number of lightweight and heavyweight instances
 
-### Sample Command:
+### Sample Command
 ```
 sudo python3 microservices.py \
 e SERVICE_PORT=3333 \
