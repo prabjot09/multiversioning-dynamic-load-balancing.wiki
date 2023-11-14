@@ -1,5 +1,6 @@
 This documentation uses **JMeter** for performing its load testing, however any appropriate load testing program should be sufficient.
 
+### Prerequisite
 Ensure that the microservice has been set up correctly with a single address for the load balancer which routes requests to all connected service instances.
 
 ## Load Testing with JMeter
