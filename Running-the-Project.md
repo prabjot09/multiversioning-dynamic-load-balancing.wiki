@@ -1,1 +1,52 @@
-**We showcase how to run the project using the ZNN service, a testing microservice. Then, we explain the application of this project for any microservice.**
+**We showcase how to run the project using the ZNN service, a testing microservice.**
+
+**Then, we explain the application of this project for any microservice.**
+
+## Running the ZNN Microservice
+The ZNN News Microservice is a simple service that will serve a random news article among the few news articles it has in its database. 
+It is composed of just 2 services:
+1) The News Database
+2) The News Server
+
+We apply multiversioning to the News Server in the following manner:
+- **Heavyweight Server**: Serves news with both images and text (aka regular service).
+- **Lightweight Server**: Serves the same news articles, but omits images.
+
+**Relevant Docker Images:**
+| Service            | Image                          |
+| ------------------ | ------------------------------ |
+| News Database      | alirezagoli/mysql:v1           |
+| Heavyweight Server | alirezagoli/znn-multimedia:v1  |
+| Lightweight Server | alirezagoli/znn-text:v1        |
+
+<br>
+
+### Running ZNN without Multiversioning
+1. Create a Docker network for this service:
+    1. Get `<HOST_IP_ADDRESS>` using: `hostname -I | awk '{print $1}'`
+    2. Run the following commands using `<HOST_IP_ADDRESS>` from previous step:
+        - `sudo docker swarm init --advertise-addr <HOST_IP_ADDRESS>`
+        - `sudo docker network create -d overlay --attachable my-net`
+2. Launch the ZNN Services:
+    1. **News Database** Service: `sudo docker run --network="my-net" -d -p 3306:3306 alirezagoli/znn-mysql:v1`
+    2. **News Server** Service: Use the appropriate command any number of times while ensuring that `<port_num>` is a currently free port.
+         - `sudo docker run --network="my-net" -d -p <port_num>:1081 --memory="1g" --memory-swap="1g" --cpus="0.2" alirezagoli/znn-text:v1`
+         - `sudo docker run --network="my-net" -d -p <port_num>:1081 --memory="1g" --memory-swap="1g" --cpus="0.2" alirezagoli/znn-multimedia:v1`
+3. Request News Articles from: `http://localhost:<port_num>/news.php`
+4. Directly request images belonging to the articles by choosing amongst the list at: `http://localhost:<port_num>/images`
+------------------------------------------------------------------------
+### Running ZNN with Multiversioning
+1. Same as step (1) without multiversioning.
+2. Navigate to the directory containing the **microservices.py** file.
+3. Run the following command (An explanation of this command is offered in the next section):
+
+```
+sudo python3 microservices.py e SERVICE_PORT=3333 <HOST_IP_ADDRESS> my-net my_znn 1081 alirezagoli/znn-text:v1 1g 1g 0.2 light alirezagoli/znn-multimedia:v1 1g 1g 0.2 heavy pt=1000 max=2
+```
+4. Request news articles from: `http://localhost:3333/news.php` and images from `http://localhost:3333/images`.
+
+*Note*: All requests will go to the heavyweight service unless there is a sufficiently large load on the service.
+
+<br>
+
+## Running a General Multiversioned Microservice
