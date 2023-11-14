@@ -50,3 +50,46 @@ sudo python3 microservices.py e SERVICE_PORT=3333 <HOST_IP_ADDRESS> my-net my_zn
 <br>
 
 ## Running a General Multiversioned Microservice
+### Multiversioning as an Approach
+With this multiversioning approach to microservices, we target one of the component services specifically that may act as a bottleneck for the microservice as a whole. We then create a new lightweight version of the service that can respond faster (yielding lower response times at higher loads) at the cost of some service quality.
+
+### Multiversioning Startup Command
+If we refer to the service that we have applied multiversioning to as the “multiversioned service”, then we use the following command to launch both versions of this service:
+```
+sudo python3 microservices.py \
+e SERVICE_PORT=<LB_PORT> \
+<HOST_IP_ADDRESS> <NETWORK> <CONTAINER_NAME> <INNER_PORT> \
+<SERVICE_1> <RESOURCES_1> <TYPE> \
+<SERVICE_2> <RESOURCES_2> <TYPE> \
+pt=<SLA> max=<MAX_INSTANCES>
+
+```
+### Command Explanation: 
+This command launches the service using the **microservices.py** script with the following parameters
+- **LB_PORT**: The port NGINX will run on. Acts as an access point to the whole service.
+- **HOST_IP_ADDRESS**: Device's public IP address.
+- **NETWORK**: Docker Network name.
+- **CONTAINER_NAME**: Unique name for load balancer container.
+- **INNER_PORT**: Docker image inner port of the service.
+
+- **SERVICE_1**: Docker image of 1st service type.
+- **RESOURCES_1**: Resource Allocation to 1st service type.
+  - Format: <Memory> <Swap-Memory> <Cpus>
+  - Ex: `3g 2g 0.5`
+- **SERVICE_2**: Docker image of 2nd service type.
+- **RESOURCES_2**: Resource Allocation to 2nd service type.
+  - Same format as **RESOURCES_1**
+- **TYPE**: Specifies *Heavyweight* or *Lightweight* version
+  - Possible Values: `heavy`, `light`
+- **SLA**: Performance threshold set in milliseconds (the maximum average response time before starting to use the lightweight version)
+- **MAX_INSTANCES**: Maximum number of lightweight and heavyweight instances
+
+### Sample Command:
+```
+sudo python3 microservices.py \
+e SERVICE_PORT=3333 \
+192.168.23.237 my-net znn_service 1081 \
+alirezagoli/znn-text:v1 1g 1g 0.2 light \
+alirezagoli/znn-multimedia:v1 1g 1g 0.2 heavy \
+pt=500 max=3
+```
