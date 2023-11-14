@@ -3,6 +3,8 @@ This documentation uses **JMeter** for performing its load testing, however any 
 ### Prerequisite
 Ensure that the microservice has been set up correctly with a single address for the load balancer which routes requests to all connected service instances.
 
+<br>
+
 ## Load Testing with JMeter
 JMeter is an application that uses Java 8 to simulate loads on servers. The following are the steps to set up JMeter.
 1. Install Java 8+ on the host that you want to run JMeter on. This does not necessarily need to be the same host where the services to be tested are launched.
